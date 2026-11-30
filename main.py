@@ -5,6 +5,7 @@ from typing import Any
 class Labirynt:
     borderX = 6
     borderY = 6
+    movement_table = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     # Inicjalizacja klasy
     def __init__(self, walls):
 
@@ -16,10 +17,9 @@ class Labirynt:
         self.start_cell = (0, 5)
         self.display_matrix = []
         self._index = 0
+        self.complete_route = []
+
         self.cycles = 0
-
-        self.movement_table = [(0,-1),(1,0),(0,1),(-1,0)]
-
 
     # Inicjalizacja do iterowania
     def __iter__(self):
@@ -28,10 +28,10 @@ class Labirynt:
 
     # Jedno przejście przez pętle
     def __next__(self):
-        if self.walls:
-            return
-        else:
-            raise StopIteration
+            if len(self.complete_route) < self._index:
+                raise StopIteration
+            self._index += 1
+            return self.complete_route[self._index]
 
     def neighbor(self, route, returning, route_directions):
         for x in range(4):
@@ -57,7 +57,8 @@ class Labirynt:
             return
 
         self.cycles += 1
-        if self.cycles > 20:
+        if self.cycles > 600:
+            print("Limit cyklów został osiągnięty zamykanie programu")
             sys.exit()
 
         returning = False
@@ -83,14 +84,14 @@ class Labirynt:
     def find_routes(self):
         route = [(self.start_cell[0],self.start_cell[1])]
         route_directions = [0]
-        self.draw_matrix(route)
-        print("\n")
 
         for new_route in self.attempt_movement(route, route_directions):
             if not new_route:
+                print("Brak kolejnych tras")
                 break
             route = new_route
-            self.draw_matrix(route)
+            self.complete_route = route
+            #self.draw_matrix(route)
             yield route
 
     def draw_matrix(self, route):
@@ -124,5 +125,15 @@ class Labirynt:
 _Labirynt = Labirynt([(2,5),(2,4),(4,4),(0,3),(4,3),(2,2),(3,1),(4,1),(0,0)])
 
 trasy = iter(_Labirynt.find_routes())
+
 next(trasy)
 next(trasy)
+next(trasy)
+
+for trasa in trasy:
+    _Labirynt.draw_matrix(trasa)
+
+# Wyjątek StopIteration
+#for x in range(20):
+    #next(trasy)
+
