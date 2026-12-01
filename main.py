@@ -1,7 +1,7 @@
 import sys
 from typing import Any
 
-
+# Klasa labirynt
 class Labirynt:
     borderX = 6
     borderY = 6
@@ -33,6 +33,7 @@ class Labirynt:
             self._index += 1
             return self.complete_route[self._index]
 
+    #Iterowanie sąsiadów ostatniej komórki w liście
     def neighbor(self, route, returning, route_directions):
         for x in range(4):
             #print("potential rotation " + str(x))
@@ -44,11 +45,10 @@ class Labirynt:
             new_cell_x = route[-1][0] + self.movement_table[x][0]
             new_cell_y = route[-1][1] + self.movement_table[x][1]
             new_cell = (new_cell_x, new_cell_y, x+1)
-            potential_cell_in = True
             yield new_cell
         #else:
             #print("no movement")
-
+    #Budowanie trasy i walidacja
     def attempt_movement(self, route, route_directions):
         #new_cell = self.neighbor(route)
         if route[-1] == (5, 0):
@@ -81,6 +81,7 @@ class Labirynt:
             #else:
                 #print("refuse phase 2 potential cell")
 
+    #Metoda iterające wszystkie możliwe wyniki
     def find_routes(self):
         route = [(self.start_cell[0],self.start_cell[1])]
         route_directions = [0]
@@ -94,6 +95,7 @@ class Labirynt:
             #self.draw_matrix(route)
             yield route
 
+    # Wizualizacja labiryntu
     def draw_matrix(self, route):
         self.display_matrix = []
 
@@ -120,10 +122,33 @@ class Labirynt:
                 row = ""
             index += 1
 
+# Iterator ograniczający wyniki
+class OgraniczonyIterator:
+    def __init__(self, iterator, limit):
+        self.iterator = iterator
+        self.limit = limit
+        self.index = 0
+
+    def __iter__(self):
+        self.index = 0
+        return self
+
+    def __next__(self):
+        if self.index <= self.limit - 1:
+            self.index += 1
+            try:
+                return next(self.iterator)
+            except StopIteration:
+                print("Brak kolejnych tras")
+                raise StopIteration
+        else:
+            raise StopIteration
+
 # Nadrzędny wątek
 
 _Labirynt = Labirynt([(2,5),(2,4),(4,4),(0,3),(4,3),(2,2),(3,1),(4,1),(0,0)])
 
+# Zad 3
 trasy = iter(_Labirynt.find_routes())
 
 next(trasy)
@@ -137,3 +162,10 @@ for trasa in trasy:
 #for x in range(20):
     #next(trasy)
 
+
+# Zad 4
+
+#trasy = _Labirynt.find_routes()
+#wybrane = OgraniczonyIterator(trasy, 30)
+#for trasa in wybrane:
+    #print(str(trasa))
